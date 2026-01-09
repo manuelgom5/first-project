@@ -1,0 +1,67 @@
+<div class="flex flex-col justify-center mt-8 bg-gray-800/90 border border-white-20 backdrop-blur-sm rounded-lg p-6 max-w-3xl mx-auto text-center text-gray-100 shadow-2xl">
+  <div class="mb-4">
+    <h2 class="text-2xl font-bold bg-gradient-to-r from-orange-400 to-purple-400 bg-clip-text text-transparent tracking-wide">Counter</h2>
+  </div>
+  <div>
+    <p class="text-gray-300 text-base italic tracking-wide mb-8">
+      Test your speed! Click for 10 seconds and see how many clicks per minute you can get.
+    </p>
+    <div class="grid grid-cols-2 gap-6 justify-center mb-6">
+      <button [disabled]="btnIsDisabled()" class="bg-indigo-600 hover:bg-indigo-500 disabled:bg-gray-600 disabled:cursor-not-allowed text-white
+        font-semibold px-6 py-3 rounded-lg shadow-md hover:shadow-lg transition-all duration-300 cursor-pointer" (click)="increment()">
+        {{ btnIsDisabled() ? 'Reset first!' : 'Click me!'}}</button>
+      <button [disabled]="!btnIsDisabled() && !isGameActive()" class="bg-red-600 hover:bg-red-500 disabled:bg-gray-600 disabled:cursor-not-allowed text-white
+        font-semibold px-6 py-3 rounded-lg shadow-md hover:shadow-lg transition-all duration-300 cursor-pointer" (click)="reset()">Reset</button>
+      <div class="my-4 text-lg bg-gray-700/50 px-3 py-1 rounded-lg mt-4 col-span-1 w-full flex flex-col items-center">
+        <dt>Clicks</dt>
+        <dd class="font-bold">{{ counter() }}</dd>
+      </div>
+      <div class="my-4 text-lg bg-gray-700/50 px-3 py-1 rounded-lg mt-4 col-span-1 w-full flex flex-col items-center">
+        <dt>Timer</dt>
+        <dd class="font-bold">{{ timer() }} seconds</dd>
+      </div>
+    </div>
+    @if (btnIsDisabled()) {
+      <div class="text-lg bg-gray-700/50 inline-block px-3 py-1 rounded-lg text-center">
+        <dt>Clicks per minute</dt>
+        <dd class="font-bold">{{ clicksPerMinute() }}</dd>
+      </div>
+    }
+
+    @if (isNewRecord()) {
+      <div class="mt-6 text-green-400 font-semibold text-lg">
+        <h3 class="text-xl">New Record!</h3>
+      </div>
+      <form (submit)="addRecord($event)" class="mt-4 flex flex-col items-center">
+        <label class="mt-4 block text-sm font-medium text-gray-200">Enter your name:</label>
+        <input type="text" [formControl]="nameForm" class="border mt-2 p-2 rounded-lg"/>
+        <button type="submit" [disabled]="nameForm.invalid" class="mt-4 cursor-pointer bg-blue-600 hover:bg-blue-500 text-white font-semibold px-4 py-2 rounded-lg
+          shadow-md hover:shadow-lg transition-all duration-300">Enviar</button>
+      </form>
+    }
+
+    @if (showLeaderboard()) {
+      <div class="mt-8">
+        <h3 class="text-xl font-bold mb-4">Leaderboard</h3>
+        <table class="w-full text-left bg-gray-700/50 rounded-lg">
+          <thead>
+            <tr>
+              <th class="px-4 py-2 border-b border-gray-600">Rank</th>
+              <th class="px-4 py-2 border-b border-gray-600">Name</th>
+              <th class="px-4 py-2 border-b border-gray-600">Clicks per Minute</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (record of sortedRecords(); track record.id; let idx = $index) {
+              <tr class="hover:bg-gray-600/50">
+                <td class="px-4 py-2 border-b border-gray-600">{{ idx + 1 }}</td>
+                <td class="px-4 py-2 border-b border-gray-600">{{ record.name }}</td>
+                <td class="px-4 py-2 border-b border-gray-600">{{ record.clickPerMinute }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</div>
