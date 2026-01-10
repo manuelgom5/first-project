@@ -51,6 +51,7 @@ export default class Character {
       this.isNewCharacter.set(true);
       this.characters.set([...this.characters(), this.character()!])
     }
+    this.characters.set([...this.characters()].sort((a, b) => b.power - a.power));
     localStorage.setItem('characters', JSON.stringify(this.characters()));
 
     this.form.reset();
